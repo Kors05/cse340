@@ -10,6 +10,28 @@
     to organize our community service projects.
   </p>
 
+  <% if (successMessages && successMessages.length > 0) { %>
+    <div class="flash-message flash-success" role="status">
+      <% successMessages.forEach(message => { %>
+        <p><%= message %></p>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (errorMessages && errorMessages.length > 0) { %>
+    <div class="flash-message flash-error" role="alert">
+      <% errorMessages.forEach(message => { %>
+        <p><%= message %></p>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <p>
+    <a href="/new-category" class="button">
+      Create New Category
+    </a>
+  </p>
+
   <section>
     <h2>Project Categories</h2>
 

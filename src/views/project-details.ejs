@@ -1,8 +1,24 @@
 
-<%- include('partials/header') %>
+<%- include("partials/header") %>
 
 <main>
   <h1><%= project.name %></h1>
+
+  <% if (successMessages && successMessages.length > 0) { %>
+    <div class="success-messages" role="status">
+      <% successMessages.forEach(message => { %>
+        <p><%= message %></p>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (errorMessages && errorMessages.length > 0) { %>
+    <div class="error-messages" role="alert">
+      <% errorMessages.forEach(message => { %>
+        <p><%= message %></p>
+      <% }) %>
+    </div>
+  <% } %>
 
   <section>
     <h2>Project Information</h2>
@@ -25,6 +41,12 @@
         ) %>
       </p>
     <% } %>
+
+    <p>
+      <a href="/edit-project/<%= project.project_id %>">
+        Edit Service Project
+      </a>
+    </p>
   </section>
 
   <section>
@@ -53,6 +75,12 @@
     <% } else { %>
       <p>No categories have been assigned to this project.</p>
     <% } %>
+
+    <p>
+      <a href="/assign-categories/<%= project.project_id %>">
+        Assign Categories
+      </a>
+    </p>
   </section>
 
   <p>
@@ -60,4 +88,4 @@
   </p>
 </main>
 
-<%- include('partials/footer') %>
+<%- include("partials/footer") %>

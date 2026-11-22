@@ -1,17 +1,37 @@
 
-<%- include('partials/header') %>
+<%- include("partials/header") %>
 
 <main>
   <h1><%= organization.name %></h1>
 
+  <% if (successMessages && successMessages.length > 0) { %>
+    <div class="success-messages" role="status">
+      <% successMessages.forEach(message => { %>
+        <p><%= message %></p>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (errorMessages && errorMessages.length > 0) { %>
+    <div class="error-messages" role="alert">
+      <% errorMessages.forEach(message => { %>
+        <p><%= message %></p>
+      <% }) %>
+    </div>
+  <% } %>
+
   <section>
     <h2>Organization Information</h2>
 
-    <% if (organization.logo_filename) { %>
+    <% if (
+      organization.logo_filename &&
+      organization.logo_filename !== "placeholder-logo.png"
+    ) { %>
       <img
         src="/images/<%= organization.logo_filename %>"
         alt="<%= organization.name %> logo"
         width="150"
+        onerror="this.hidden=true"
       >
     <% } %>
 
@@ -20,6 +40,12 @@
     <p>
       <strong>Contact:</strong>
       <%= organization.contact_email %>
+    </p>
+
+    <p>
+      <a href="/edit-organization/<%= organization.organization_id %>">
+        Edit Organization
+      </a>
     </p>
   </section>
 
@@ -48,7 +74,10 @@
             <% if (project.date) { %>
               <p>
                 <strong>Date:</strong>
-                <%= new Date(project.date).toLocaleDateString("en-US", { timeZone: "UTC" }) %>
+                <%= new Date(project.date).toLocaleDateString(
+                  "en-US",
+                  { timeZone: "UTC" }
+                ) %>
               </p>
             <% } %>
           </li>
@@ -64,4 +93,4 @@
   </p>
 </main>
 
-<%- include('partials/footer') %>
+<%- include("partials/footer") %>

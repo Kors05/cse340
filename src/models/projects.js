@@ -65,3 +65,51 @@ export const getProjectById = async (id) => {
 
   return result.rows[0] ?? null;
 };
+
+
+// Create a new service project
+export const createProject = async (
+  name,
+  description,
+  location,
+  date,
+  organizationId
+) => {
+  const result = await db.query(
+    `INSERT INTO project
+      (name, description, location, date, organization_id)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING project_id`,
+    [name, description, location, date, organizationId]
+  );
+
+  return result.rows[0].project_id;
+};
+
+// Update an existing service project
+export const updateProject = async (
+  id,
+  name,
+  description,
+  location,
+  date,
+  organizationId
+) => {
+  const result = await db.query(
+    `UPDATE project
+     SET name = $1,
+         description = $2,
+         location = $3,
+         date = $4,
+         organization_id = $5
+     WHERE project_id = $6
+     RETURNING project_id`,
+    [name, description, location, date, organizationId, id]
+  );
+
+  if (result.rows.length === 0) {
+    throw new Error("Project not found");
+  }
+
+  return result.rows[0].project_id;
+};

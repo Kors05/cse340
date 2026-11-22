@@ -10,22 +10,24 @@ const pool = new Pool({
 });
 
 // Enable SQL query logging during development
+const enableSqlLogging =
+  process.env.NODE_ENV === "development" &&
+  process.env.ENABLE_SQL_LOGGING === "true";
+
 let db = pool;
 
-if (
-  process.env.NODE_ENV === "development" &&
-  process.env.ENABLE_SQL_LOGGING === "true"
-) {
+if (enableSqlLogging) {
   db = {
+    // Execute and log regular SQL queries
     query: async (text, params) => {
+      const start = Date.now();
+
       try {
-        const start = Date.now();
         const result = await pool.query(text, params);
-        const duration = Date.now() - start;
 
         console.log("Executed query:", {
           text: text.replace(/\s+/g, " ").trim(),
-          duration: `${duration}ms`,
+          duration: `${Date.now() - start}ms`,
           rows: result.rowCount,
         });
 
@@ -36,6 +38,12 @@ if (
       }
     },
 
+    // Support transactions using a dedicated client
+    connect: async () => {
+      return await pool.connect();
+    },
+
+    // Close the connection pool
     end: async () => {
       await pool.end();
     },
@@ -60,6 +68,7 @@ const testConnection = async () => {
       "Database connection failed:",
       error.message
     );
+
     throw error;
   }
 };

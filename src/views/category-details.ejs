@@ -4,9 +4,34 @@
 <main>
   <h1><%= category.name %></h1>
 
+  <% if (successMessages && successMessages.length > 0) { %>
+    <div class="flash-message flash-success" role="status">
+      <% successMessages.forEach(message => { %>
+        <p><%= message %></p>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (errorMessages && errorMessages.length > 0) { %>
+    <div class="flash-message flash-error" role="alert">
+      <% errorMessages.forEach(message => { %>
+        <p><%= message %></p>
+      <% }); %>
+    </div>
+  <% } %>
+
   <p>
     Explore the community service projects
     associated with this category.
+  </p>
+
+  <p>
+    <a
+      href="/edit-category/<%= category.category_id %>"
+      class="button"
+    >
+      Edit Category
+    </a>
   </p>
 
   <section>

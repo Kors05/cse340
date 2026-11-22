@@ -70,3 +70,67 @@ export const getProjectsByCategoryId = async (categoryId) => {
 
   return result.rows;
 };
+
+
+export const createCategory = async (name) => {
+  const result = await db.query(
+    `INSERT INTO category (name)
+     VALUES ($1)
+     RETURNING category_id`,
+    [name]
+  );
+
+  return result.rows[0].category_id;
+};
+
+export const updateCategory = async (id, name) => {
+  const result = await db.query(
+    `UPDATE category
+     SET name = $1
+     WHERE category_id = $2
+     RETURNING category_id`,
+    [name, id]
+  );
+
+  if (result.rows.length === 0) {
+    throw new Error("Category not found");
+  }
+
+  return result.rows[0].category_id;
+};
+
+
+export const updateProjectCategories = async (
+  projectId,
+  categoryIds
+) => {
+  const client = await db.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Remove existing category assignments
+    await client.query(
+      `DELETE FROM project_category
+       WHERE project_id = $1`,
+      [projectId]
+    );
+
+    // Insert the newly selected categories
+    for (const categoryId of categoryIds) {
+      await client.query(
+        `INSERT INTO project_category
+          (project_id, category_id)
+         VALUES ($1, $2)`,
+        [projectId, categoryId]
+      );
+    }
+
+    await client.query("COMMIT");
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
