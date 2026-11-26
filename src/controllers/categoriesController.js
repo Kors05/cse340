@@ -6,6 +6,11 @@ import {
   updateCategory,
 } from "../models/categories.js";
 
+// Validate PostgreSQL integer IDs
+const isValidCategoryId = (id) => {
+  return /^[1-9]\d*$/.test(id) &&
+    Number(id) <= 2147483647;
+};
 
 // Display all service project categories
 export const getCategories = async (req, res, next) => {
@@ -26,27 +31,22 @@ export const getCategoryDetails = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    // Validate the category ID
-    if (!/^[1-9]\d*$/.test(id)) {
+    if (!isValidCategoryId(id)) {
       return res.status(404).render("404", {
         title: "Category Not Found",
       });
     }
 
-    // Retrieve the category
     const category = await getCategoryById(id);
 
-    // Handle categories that do not exist
     if (!category) {
       return res.status(404).render("404", {
         title: "Category Not Found",
       });
     }
 
-    // Retrieve projects associated with the category
     const projects = await getProjectsByCategoryId(id);
 
-    // Render the category details page
     res.render("category-details", {
       title: category.name,
       category,
@@ -56,7 +56,6 @@ export const getCategoryDetails = async (req, res, next) => {
     next(error);
   }
 };
-
 
 // Display the create category form
 export const showNewCategoryForm = (req, res) => {
@@ -76,6 +75,15 @@ export const processNewCategoryForm = async (req, res, next) => {
 
     res.redirect(`/category/${categoryId}`);
   } catch (error) {
+    if (
+      error.code === "23505" &&
+      error.constraint === "category_name_key"
+    ) {
+      req.flash("error", "A category with this name already exists.");
+
+      return res.redirect("/new-category");
+    }
+
     next(error);
   }
 };
@@ -85,7 +93,7 @@ export const showEditCategoryForm = async (req, res, next) => {
   try {
     const { id } = req.params;
 
-    if (!/^[1-9]\d*$/.test(id)) {
+    if (!isValidCategoryId(id)) {
       return res.status(404).render("404", {
         title: "Category Not Found",
       });
@@ -114,7 +122,15 @@ export const processEditCategoryForm = async (req, res, next) => {
     const { id } = req.params;
     const { name } = req.body;
 
-    if (!/^[1-9]\d*$/.test(id)) {
+    if (!isValidCategoryId(id)) {
+      return res.status(404).render("404", {
+        title: "Category Not Found",
+      });
+    }
+
+    const category = await getCategoryById(id);
+
+    if (!category) {
       return res.status(404).render("404", {
         title: "Category Not Found",
       });
@@ -126,6 +142,15 @@ export const processEditCategoryForm = async (req, res, next) => {
 
     res.redirect(`/category/${id}`);
   } catch (error) {
+    if (
+      error.code === "23505" &&
+      error.constraint === "category_name_key"
+    ) {
+      req.flash("error", "A category with this name already exists.");
+
+      return res.redirect(`/edit-category/${req.params.id}`);
+    }
+
     next(error);
   }
 };

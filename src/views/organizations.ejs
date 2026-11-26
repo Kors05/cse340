@@ -1,4 +1,3 @@
-
 <%- include('partials/header') %>
 
 <main>
@@ -22,13 +21,13 @@
           <%= organization.contact_email %>
         </p>
 
-        <% if (organization.logo_filename) { %>
-          <img
-            src="/images/<%= organization.logo_filename %>"
-            alt="<%= organization.name %> logo"
-            width="150"
-          >
-        <% } %>
+        <img
+          src="/images/<%= organization.logo_filename || 'placeholder-logo.png' %>"
+          alt="<%= organization.name %> logo"
+          width="150"
+          loading="lazy"
+          onerror="this.onerror=null; this.src='/images/placeholder-logo.png';"
+        >
       </li>
     <% }); %>
   </ul>

@@ -1,8 +1,16 @@
-
 import { body, validationResult } from "express-validator";
 
+import {
+  getAvailableOrganizationLogos,
+} from "../utils/organizationLogos.js";
+
+// Server-side validation for organization forms
 export const organizationValidation = [
+  // Validate organization name
   body("name")
+    .isString()
+    .withMessage("Organization name must be text.")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Organization name is required.")
@@ -12,7 +20,11 @@ export const organizationValidation = [
       "Organization name must be between 3 and 150 characters."
     ),
 
+  // Validate organization description
   body("description")
+    .isString()
+    .withMessage("Organization description must be text.")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Organization description is required.")
@@ -22,7 +34,11 @@ export const organizationValidation = [
       "Organization description must contain at least 10 characters."
     ),
 
+  // Validate contact email
   body("contactEmail")
+    .isString()
+    .withMessage("Contact email must be text.")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Contact email is required.")
@@ -31,20 +47,42 @@ export const organizationValidation = [
     .withMessage("Enter a valid contact email address.")
     .bail()
     .isLength({ max: 255 })
-    .withMessage("Contact email must not exceed 255 characters."),
-
-  body("logoFilename")
-    .optional({ values: "falsy" })
-    .trim()
-    .isLength({ max: 255 })
-    .withMessage("Logo filename must not exceed 255 characters.")
-    .bail()
-    .matches(/^[a-zA-Z0-9_-]+\.(png|jpg|jpeg|webp)$/i)
     .withMessage(
-      "Logo filename must be a PNG, JPG, JPEG, or WebP image."
+      "Contact email must not exceed 255 characters."
     ),
+
+  // Validate organization logo
+  body("logoFilename")
+    .optional()
+    .isString()
+    .withMessage("Logo filename must be text.")
+    .bail()
+    .trim()
+    .if((value) => value !== "")
+    .isLength({ max: 255 })
+    .withMessage(
+      "Logo filename must not exceed 255 characters."
+    )
+    .bail()
+    .matches(/^[a-zA-Z0-9_-]+-logo\.(png|jpg|jpeg|webp)$/i)
+    .withMessage(
+      "Select a valid organization logo image."
+    )
+    .bail()
+    .custom((filename) => {
+      const availableLogos = getAvailableOrganizationLogos();
+
+      if (!availableLogos.includes(filename)) {
+        throw new Error(
+          "The selected organization logo does not exist."
+        );
+      }
+
+      return true;
+    }),
 ];
 
+// Handle organization validation errors
 export const validateOrganization = (req, res, next) => {
   const errors = validationResult(req);
 

@@ -1,8 +1,10 @@
-
 import { body, validationResult } from "express-validator";
 
 export const categoryValidation = [
   body("name")
+    .isString()
+    .withMessage("Category name must be text.")
+    .bail()
     .trim()
     .notEmpty()
     .withMessage("Category name is required.")

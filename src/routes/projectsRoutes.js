@@ -1,4 +1,3 @@
-
 import express from "express";
 
 import {
@@ -16,6 +15,11 @@ import {
   projectValidation,
   validateProject,
 } from "../middleware/projectValidation.js";
+
+import {
+  categoryAssignmentValidation,
+  validateCategoryAssignment,
+} from "../middleware/categoryAssignmentValidation.js";
 
 const router = express.Router();
 
@@ -53,9 +57,11 @@ router.get(
   showAssignCategoriesForm
 );
 
-// Process category assignments
+// Validate and process category assignments
 router.post(
   "/assign-categories/:projectId",
+  categoryAssignmentValidation,
+  validateCategoryAssignment,
   processAssignCategories
 );
 

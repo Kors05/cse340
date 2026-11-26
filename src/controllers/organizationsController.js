@@ -1,4 +1,3 @@
-
 import {
   getAllOrganizations,
   getOrganizationById,
@@ -7,14 +6,29 @@ import {
   updateOrganization,
 } from "../models/organizations.js";
 
+import {
+  DEFAULT_LOGO,
+  getAvailableOrganizationLogos,
+  resolveOrganizationLogo,
+} from "../utils/organizationLogos.js";
+
 // Display all partner organizations
 export const getOrganizations = async (req, res, next) => {
   try {
     const organizations = await getAllOrganizations();
 
+    const organizationsWithLogos = organizations.map(
+      (organization) => ({
+        ...organization,
+        logo_filename: resolveOrganizationLogo(
+          organization.logo_filename
+        ),
+      })
+    );
+
     res.render("organizations", {
       title: "Organizations",
-      organizations,
+      organizations: organizationsWithLogos,
     });
   } catch (error) {
     next(error);
@@ -40,6 +54,10 @@ export const getOrganizationDetails = async (req, res, next) => {
       });
     }
 
+    organization.logo_filename = resolveOrganizationLogo(
+      organization.logo_filename
+    );
+
     const projects = await getProjectsByOrganizationId(id);
 
     res.render("organization-details", {
@@ -53,10 +71,16 @@ export const getOrganizationDetails = async (req, res, next) => {
 };
 
 // Display the create organization form
-export const showNewOrganizationForm = (req, res) => {
-  res.render("new-organization", {
-    title: "Create New Organization",
-  });
+export const showNewOrganizationForm = (req, res, next) => {
+  try {
+    res.render("new-organization", {
+      title: "Create New Organization",
+      availableLogos: getAvailableOrganizationLogos(),
+      defaultLogo: DEFAULT_LOGO,
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 // Process the create organization form
@@ -68,7 +92,9 @@ export const processNewOrganizationForm = async (req, res, next) => {
       name.trim(),
       description.trim(),
       contactEmail.trim(),
-      logoFilename?.trim() || "placeholder-logo.png"
+      resolveOrganizationLogo(
+        logoFilename?.trim() || DEFAULT_LOGO
+      )
     );
 
     req.flash("success", "Organization created successfully.");
@@ -98,9 +124,15 @@ export const showEditOrganizationForm = async (req, res, next) => {
       });
     }
 
+    organization.logo_filename = resolveOrganizationLogo(
+      organization.logo_filename
+    );
+
     res.render("edit-organization", {
       title: "Edit Organization",
       organization,
+      availableLogos: getAvailableOrganizationLogos(),
+      defaultLogo: DEFAULT_LOGO,
     });
   } catch (error) {
     next(error);
@@ -132,7 +164,9 @@ export const processEditOrganizationForm = async (req, res, next) => {
       name.trim(),
       description.trim(),
       contactEmail.trim(),
-      logoFilename?.trim() || existingOrganization.logo_filename
+      resolveOrganizationLogo(
+        logoFilename?.trim() || existingOrganization.logo_filename
+      )
     );
 
     req.flash("success", "Organization updated successfully.");
