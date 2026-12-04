@@ -1,23 +1,47 @@
+
 <%- include("partials/header") %>
 
 <main>
   <h2><%= title %></h2>
 
+  <% if (successMessages && successMessages.length > 0) { %>
+    <div class="success-message" role="status">
+      <% successMessages.forEach((message) => { %>
+        <p><%= message %></p>
+      <% }); %>
+    </div>
+  <% } %>
+
+  <% if (errorMessages && errorMessages.length > 0) { %>
+    <div class="error-message" role="alert">
+      <% errorMessages.forEach((message) => { %>
+        <p><%= message %></p>
+      <% }); %>
+    </div>
+  <% } %>
+
   <p>Welcome to my CSE 340 website!</p>
 
-  <p>
+    <p>
     Explore the Organizations, Projects, and Categories
     pages using the navigation menu above.
   </p>
+
+  <% if (isLoggedIn) { %>
+    <p>
+      <a href="/dashboard">My Dashboard</a>
+    </p>
+  <% } %>
 </main>
 
 <section class="project-showcase">
   <h3>Project Showcase</h3>
 
   <img
-  src="/images/cse340-service-network.png"
-  alt="CSE 340 Service Network logo"
-  class="home-image"
->
+    src="/images/cse340-service-network.png"
+    alt="CSE 340 Service Network logo"
+    class="home-image"
+  >
 </section>
+
 <%- include("partials/footer") %>

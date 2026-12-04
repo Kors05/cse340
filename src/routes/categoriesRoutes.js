@@ -1,4 +1,3 @@
-
 import express from "express";
 
 import {
@@ -10,41 +9,58 @@ import {
   processEditCategoryForm,
 } from "../controllers/categoriesController.js";
 
-const router = express.Router();
-
 import {
   categoryValidation,
   validateCategory,
 } from "../middleware/categoryValidation.js";
 
-// Display all service project categories
+import {
+  requireLogin,
+  requireRole,
+} from "../controllers/users.js";
+
+const router = express.Router();
+
+// Display all service project categories (public).
 router.get("/categories", getCategories);
 
-// Display an individual category and its projects
+// Display an individual category and its projects (public).
 router.get("/category/:id", getCategoryDetails);
 
-// Display the create category form
-router.get("/new-category", showNewCategoryForm);
+// Display the create category form (admin only).
+router.get(
+  "/new-category",
+  requireLogin,
+  requireRole("admin"),
+  showNewCategoryForm
+);
 
-// Process the create category form
+// Validate and process new categories (admin only).
 router.post(
   "/new-category",
+  requireLogin,
+  requireRole("admin"),
   categoryValidation,
   validateCategory,
   processNewCategoryForm
 );
 
+// Display the edit category form (admin only).
+router.get(
+  "/edit-category/:id",
+  requireLogin,
+  requireRole("admin"),
+  showEditCategoryForm
+);
 
-// Display the edit category form
-router.get("/edit-category/:id", showEditCategoryForm);
-
-// Process the edit category form
+// Validate and process category updates (admin only).
 router.post(
   "/edit-category/:id",
+  requireLogin,
+  requireRole("admin"),
   categoryValidation,
   validateCategory,
   processEditCategoryForm
 );
-
 
 export default router;

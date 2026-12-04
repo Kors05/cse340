@@ -42,11 +42,13 @@
       </p>
     <% } %>
 
-    <p>
-      <a href="/edit-project/<%= project.project_id %>">
-        Edit Service Project
-      </a>
-    </p>
+        <% if (isAdmin) { %>
+      <p>
+        <a href="/edit-project/<%= project.project_id %>">
+          Edit Service Project
+        </a>
+      </p>
+    <% } %>
   </section>
 
   <section>
@@ -76,11 +78,13 @@
       <p>No categories have been assigned to this project.</p>
     <% } %>
 
-    <p>
-      <a href="/assign-categories/<%= project.project_id %>">
-        Assign Categories
-      </a>
-    </p>
+        <% if (isAdmin) { %>
+      <p>
+        <a href="/assign-categories/<%= project.project_id %>">
+          Assign Categories
+        </a>
+      </p>
+    <% } %>
   </section>
 
   <p>

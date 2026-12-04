@@ -375,3 +375,44 @@ header nav + nav {
   padding-top: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.2);
 }
+
+/* Registered Users Page */
+
+.table-container {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.users-table th,
+.users-table td {
+    padding: 12px 15px;
+    border: 1px solid #d1d5db;
+}
+
+.users-table th {
+    background-color: #173650;
+    color: #ffffff;
+}
+
+.users-table tbody tr:nth-child(even) {
+    background-color: #f3f4f6;
+}
+
+.users-table tbody tr:nth-child(odd) {
+    background-color: #ffffff;
+}
+
+.users-table td {
+    color: #222222;
+}
+
+.users-table tbody tr:hover {
+    background-color: #e8eef5;
+}

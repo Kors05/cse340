@@ -1,0 +1,77 @@
+
+<%- include("partials/header") %>
+
+<main>
+    <h2>Create an Account</h2>
+
+    <p>
+        Register for an account to access additional features
+        of our community service platform.
+    </p>
+
+    <% if (errorMessages && errorMessages.length > 0) { %>
+        <div class="error-message" role="alert">
+            <ul>
+                <% errorMessages.forEach((message) => { %>
+                    <li><%= message %></li>
+                <% }); %>
+            </ul>
+        </div>
+    <% } %>
+
+    <form action="/register" method="POST">
+
+        <div class="form-group">
+            <label for="name">Full Name</label>
+
+            <input
+                type="text"
+                id="name"
+                name="name"
+                minlength="2"
+                maxlength="100"
+                autocomplete="name"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+
+            <input
+                type="email"
+                id="email"
+                name="email"
+                maxlength="100"
+                autocomplete="email"
+                required
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                minlength="8"
+                autocomplete="new-password"
+                aria-describedby="password-help"
+                required
+            >
+
+            <p id="password-help">
+                Your password must contain at least 8 characters
+                and must not exceed 72 bytes.
+            </p>
+        </div>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <p><a href="/">Return to Home</a></p>
+</main>
+
+<%- include("partials/footer") %>

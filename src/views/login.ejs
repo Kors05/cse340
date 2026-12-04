@@ -1,0 +1,62 @@
+<%- include("partials/header") %>
+
+<main>
+    <h2>Login</h2>
+
+    <p>
+        Log in to your account to access your dashboard
+        and available community service features.
+    </p>
+
+    <% if (errorMessages && errorMessages.length > 0) { %>
+        <div class="error-message" role="alert">
+            <% errorMessages.forEach((message) => { %>
+                <p><%= message %></p>
+            <% }); %>
+        </div>
+    <% } %>
+
+    <% if (successMessages && successMessages.length > 0) { %>
+        <div class="success-message" role="status">
+            <% successMessages.forEach((message) => { %>
+                <p><%= message %></p>
+            <% }); %>
+        </div>
+    <% } %>
+
+    <form action="/login" method="POST">
+
+        <label for="email">Email Address</label>
+        <input
+            type="email"
+            id="email"
+            name="email"
+            maxlength="100"
+            autocomplete="email"
+            required
+        >
+
+        <label for="password">Password</label>
+        <input
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button type="submit">Login</button>
+
+    </form>
+
+    <p>
+        Don't have an account?
+        <a href="/register">Register here</a>.
+    </p>
+
+    <p>
+        <a href="/">Return to Home</a>
+    </p>
+</main>
+
+<%- include("partials/footer") %>

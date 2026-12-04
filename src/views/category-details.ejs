@@ -25,14 +25,16 @@
     associated with this category.
   </p>
 
-  <p>
-    <a
-      href="/edit-category/<%= category.category_id %>"
-      class="button"
-    >
-      Edit Category
-    </a>
-  </p>
+    <% if (isAdmin) { %>
+    <p>
+      <a
+        href="/edit-category/<%= category.category_id %>"
+        class="button"
+      >
+        Edit Category
+      </a>
+    </p>
+  <% } %>
 
   <section>
     <h2>Projects in This Category</h2>

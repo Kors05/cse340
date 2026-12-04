@@ -1,0 +1,78 @@
+<%- include("partials/header") %>
+
+<main>
+    <h2><%= title %></h2>
+
+    <% if (successMessages && successMessages.length > 0) { %>
+        <div class="success-message" role="status">
+            <% successMessages.forEach((message) => { %>
+                <p><%= message %></p>
+            <% }); %>
+        </div>
+    <% } %>
+
+    <% if (errorMessages && errorMessages.length > 0) { %>
+        <div class="error-message" role="alert">
+            <% errorMessages.forEach((message) => { %>
+                <p><%= message %></p>
+            <% }); %>
+        </div>
+    <% } %>
+
+    <section aria-labelledby="welcome-heading">
+        <h3 id="welcome-heading">Welcome, <%= name %>!</h3>
+
+        <p>
+            Welcome to your personal dashboard.
+            You can review your account information and
+            explore available community service opportunities.
+        </p>
+    </section>
+
+    <section aria-labelledby="account-heading">
+        <h3 id="account-heading">Account Information</h3>
+
+        <p><strong>Full Name:</strong> <%= name %></p>
+
+        <p><strong>Email Address:</strong> <%= email %></p>
+
+        <p>
+            <strong>Account Role:</strong>
+            <%= role === "admin" ? "Administrator" : "Standard User" %>
+        </p>
+    </section>
+
+    <section aria-labelledby="resources-heading">
+        <h3 id="resources-heading">Explore Community Services</h3>
+
+        <ul>
+            <li>
+                <a href="/organizations">View Organizations</a>
+            </li>
+            <li>
+                <a href="/projects">View Service Projects</a>
+            </li>
+            <li>
+                <a href="/categories">View Project Categories</a>
+            </li>
+        </ul>
+    </section>
+
+    <p><a href="/">Return to Home</a></p>
+
+    <% if (isAdmin) { %>
+    <section class="admin-section">
+        <h3>Administration</h3>
+
+        <p>
+            View registered users and their assigned roles.
+        </p>
+
+        <p>
+            <a href="/users">Manage Users</a>
+        </p>
+    </section>
+<% } %>
+</main>
+
+<%- include("partials/footer") %>

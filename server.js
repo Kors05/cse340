@@ -6,6 +6,7 @@ import { testConnection } from "./src/models/db.js";
 import organizationsRoutes from "./src/routes/organizationsRoutes.js";
 import categoriesRoutes from "./src/routes/categoriesRoutes.js";
 import projectsRoutes from "./src/routes/projectsRoutes.js";
+import usersRoutes from "./src/routes/usersRoutes.js";
 import session from "express-session";
 import flash from "connect-flash";
 
@@ -48,9 +49,22 @@ app.use(
 
 app.use(flash());
 
+// Make flash messages and authentication status
+// available to all EJS templates.
 app.use((req, res, next) => {
   res.locals.successMessages = req.flash("success");
   res.locals.errorMessages = req.flash("error");
+
+  // Make the authenticated user available to views.
+  res.locals.currentUser = req.session.user || null;
+
+  // Determine whether the visitor is logged in.
+  res.locals.isLoggedIn = Boolean(req.session.user);
+
+  // Determine whether the authenticated user is an admin.
+  res.locals.isAdmin =
+    req.session.user?.role_name === "admin";
+
   next();
 });
 
@@ -69,6 +83,8 @@ app.use("/", projectsRoutes);
 
 // Category routes (MVC)
 app.use("/", categoriesRoutes);
+// User authentication routes (MVC)
+app.use("/", usersRoutes);
 
 // Handle routes that do not exist
 app.use((req, res) => {
