@@ -1,9 +1,11 @@
-
 import {
   getUpcomingProjects,
   getProjectById,
   createProject,
   updateProject,
+  isProjectVolunteer,
+  addProjectVolunteer,
+  removeProjectVolunteer,
 } from "../models/projects.js";
 
 import {
@@ -43,6 +45,11 @@ export const getProjectDetails = async (req, res, next) => {
 
     const project = await getProjectById(id);
 
+    const user = req.session.user;
+const isVolunteer = user
+  ? await isProjectVolunteer(user.user_id, id)
+  : false;
+
     if (!project) {
       return res.status(404).render("404", {
         title: "Project Not Found",
@@ -52,10 +59,11 @@ export const getProjectDetails = async (req, res, next) => {
     const categories = await getCategoriesByProjectId(id);
 
     res.render("project-details", {
-      title: project.name,
-      project,
-      categories,
-    });
+  title: project.name,
+  project,
+  categories,
+  isVolunteer,
+});
   } catch (error) {
     next(error);
   }
@@ -306,6 +314,64 @@ export const processAssignCategories = async (req, res, next) => {
     );
 
     res.redirect(`/project/${projectId}`);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Sign up a logged-in user to volunteer for a project
+export const volunteerForProject = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[1-9]\d*$/.test(id)) {
+      return res.status(404).render("404", {
+        title: "Project Not Found",
+      });
+    }
+
+    const project = await getProjectById(id);
+
+    if (!project) {
+      return res.status(404).render("404", {
+        title: "Project Not Found",
+      });
+    }
+
+    await addProjectVolunteer(req.session.user.user_id, id);
+
+    req.flash("success", "You have successfully signed up to volunteer.");
+
+    res.redirect(`/project/${id}`);
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Remove a logged-in user's volunteer signup
+export const withdrawFromProject = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+
+    if (!/^[1-9]\d*$/.test(id)) {
+      return res.status(404).render("404", {
+        title: "Project Not Found",
+      });
+    }
+
+    const project = await getProjectById(id);
+
+    if (!project) {
+      return res.status(404).render("404", {
+        title: "Project Not Found",
+      });
+    }
+
+    await removeProjectVolunteer(req.session.user.user_id, id);
+
+    req.flash("success", "You have withdrawn from this project.");
+
+    res.redirect(`/project/${id}`);
   } catch (error) {
     next(error);
   }

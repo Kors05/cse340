@@ -7,6 +7,10 @@ import {
     getAllUsers
 } from "../models/users.js";
 
+import {
+    getProjectsByVolunteer
+} from "../models/projects.js";
+
 /**
  * Displays the user registration form.
  */
@@ -204,17 +208,24 @@ export const requireRole = (requiredRole) => {
 /**
  * Displays the authenticated user's dashboard.
  */
-export const showDashboard = (req, res) => {
-    // Retrieve the authenticated user from the session.
-    const user = req.session.user;
+export const showDashboard = async (req, res, next) => {
+    try {
+        const user = req.session.user;
 
-    // Render the personalized dashboard.
-    return res.render("dashboard", {
-        title: "Dashboard",
-        name: user.name,
-        email: user.email,
-        role: user.role_name
-    });
+        const volunteerProjects = await getProjectsByVolunteer(
+            user.user_id
+        );
+
+        return res.render("dashboard", {
+            title: "Dashboard",
+            name: user.name,
+            email: user.email,
+            role: user.role_name,
+            volunteerProjects
+        });
+    } catch (error) {
+        return next(error);
+    }
 };
 
 /**

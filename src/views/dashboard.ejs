@@ -42,6 +42,50 @@
         </p>
     </section>
 
+    <section aria-labelledby="volunteer-heading">
+    <h3 id="volunteer-heading">My Volunteer Projects</h3>
+
+    <% if (volunteerProjects && volunteerProjects.length > 0) { %>
+        <ul>
+            <% volunteerProjects.forEach((project) => { %>
+                <li>
+                    <h4>
+                        <a href="/project/<%= project.project_id %>">
+                            <%= project.name %>
+                        </a>
+                    </h4>
+
+                    <p>
+                        <strong>Organization:</strong>
+                        <%= project.organization_name %>
+                    </p>
+
+                    <% if (project.date) { %>
+                        <p>
+                            <strong>Date:</strong>
+                            <%= new Date(project.date).toLocaleDateString(
+                                "en-US",
+                                { timeZone: "UTC" }
+                            ) %>
+                        </p>
+                    <% } %>
+
+                    <form
+                        action="/project/<%= project.project_id %>/withdraw"
+                        method="POST"
+                    >
+                        <button type="submit">
+                            Remove My Signup
+                        </button>
+                    </form>
+                </li>
+            <% }); %>
+        </ul>
+    <% } else { %>
+        <p>You have not signed up for any volunteer projects yet.</p>
+    <% } %>
+</section>
+
     <section aria-labelledby="resources-heading">
         <h3 id="resources-heading">Explore Community Services</h3>
 

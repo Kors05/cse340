@@ -9,6 +9,8 @@ import {
   processEditProjectForm,
   showAssignCategoriesForm,
   processAssignCategories,
+  volunteerForProject,
+  withdrawFromProject,
 } from "../controllers/projectsController.js";
 
 import {
@@ -33,6 +35,20 @@ router.get("/projects", getProjects);
 
 // Display an individual service project (public).
 router.get("/project/:id", getProjectDetails);
+
+// Sign up to volunteer (logged-in users only).
+router.post(
+  "/project/:id/volunteer",
+  requireLogin,
+  volunteerForProject
+);
+
+// Withdraw volunteer signup (logged-in users only).
+router.post(
+  "/project/:id/withdraw",
+  requireLogin,
+  withdrawFromProject
+);
 
 // Display the create project form (admin only).
 router.get(

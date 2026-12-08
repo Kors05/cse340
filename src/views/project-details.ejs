@@ -51,6 +51,31 @@
     <% } %>
   </section>
 
+
+  <% if (isLoggedIn) { %>
+  <section>
+    <h2>Volunteer for This Project</h2>
+
+    <% if (isVolunteer) { %>
+      <p>You are volunteering for this project.</p>
+
+      <form
+        action="/project/<%= project.project_id %>/withdraw"
+        method="POST"
+      >
+        <button type="submit">Remove My Volunteer Signup</button>
+      </form>
+    <% } else { %>
+      <form
+        action="/project/<%= project.project_id %>/volunteer"
+        method="POST"
+      >
+        <button type="submit">Sign Up to Volunteer</button>
+      </form>
+    <% } %>
+  </section>
+<% } %>
+
   <section>
     <h2>Partner Organization</h2>
 
